@@ -32,15 +32,6 @@ in
     enable = true;
     package = pkgs.unstable.claude-code;
 
-    plugins = [
-      (pkgs.fetchFromGitHub {
-        owner = "obra";
-        repo = "superpowers";
-        rev = "896224c4b1879920ab573417e68fd51d2ccc9072"; # v6.0.3
-        hash = "sha256-+lT2a/qq0SF4k0PgnEDKiuidVlZX2p0vEso4d/5T1os=";
-      })
-    ];
-
     # Every directory under ./claude-skills becomes ~/.claude/skills/<name>/.
     skills = lib.mapAttrs (name: _: claudeSkills + "/${name}") (
       lib.filterAttrs (_: type: type == "directory") (builtins.readDir claudeSkills)

@@ -20,7 +20,6 @@
     "$schema" = "https://opencode.ai/config.json";
     plugin = [
       "opencode-gemini-auth@latest"
-      "superpowers@git+https://github.com/obra/superpowers.git"
     ];
     mcp = {
       github = {
