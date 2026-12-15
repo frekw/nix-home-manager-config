@@ -16,17 +16,17 @@ Spend cheap parallel compute for breadth across **disjoint** angles, then one st
 
 ## Runtimes
 
-The pipeline is the same everywhere. Pick the runtime by the tools you have.
+The pipeline is the same everywhere. Both harnesses run it as one script, but only start script-driven agents when the user asked for parallel agents, multi-agent work, or a workflow. Typing `/swarm` counts. Without that go-ahead, or without the script tools, use **plain subagents** instead.
 
-**opencode: Code Mode.** One `execute` script using `agent()` and `llm()` (see `codemode-agents`).
+**opencode 2.4.3+: Code Mode.** One `execute` script using `agent()` and `llm()` (see `codemode-agents`).
 
-- Workers: `agent(prompt, { agent: "explore", model: "<provider>/<model>#low" })`. Look ids and variants up with `tools.opencode.models`.
+- Workers: `agent(prompt, { agent: "explore", model: "<providerID>/<modelID>" })` on a fast model. `opencode models` lists the ids.
 - Stage 0 track list: `llm(prompt, { schema })`.
 - Stage 2: one `agent()` on a strong model, so it has tools for the spot-checks.
 - Write every raw report to disk (`artifacts/.../worker-<name>.md`).
 - At most 16 concurrent `agent()` calls (100 total) and 32 concurrent `llm()` calls (500 total) per script. Use `Promise.allSettled` so one failure never drops the batch.
 
-**Claude Code: Workflow tool.** Use it when the user invoked `/swarm` or otherwise asked for a workflow. Load the `workflow-authoring` skill before writing the script.
+**Claude Code: Workflow tool.** Load the `workflow-authoring` skill before writing the script.
 
 - Workers: `agent(prompt, { agentType: "Explore", model: "sonnet", effort: "low" })`.
 - Stage 0 track list: an `agent()` call with a `schema`. There is no `llm()`.
@@ -34,7 +34,12 @@ The pipeline is the same everywhere. Pick the runtime by the tools you have.
 - Raw reports stay in the script as return values and in the run's `journal.jsonl`, so workers return the full report as text instead of writing files. Pass them to Stage 2 verbatim.
 - Concurrent `agent()` calls are capped at min(16, CPUs - 2). `parallel()` resolves a failed agent to `null`, so `.filter(Boolean)` before use. `Date.now()` and `Math.random()` throw inside scripts.
 
-**Claude Code without a workflow opt-in: Agent tool.** When the swarm wasn't asked for directly (for example `simplify` composing it), the Workflow tool is off limits. Run the same stages as Agent tool calls instead. Launch each stage's workers in one message (`subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: true`). Each worker stays read-only except for writing its raw report to a file in the scratchpad directory, and returns only that path plus a two-line summary. Then give every path to one strong-model agent for Stage 2.
+**Plain subagents.** For a swarm nobody asked for directly (for example `simplify` composing it), or opencode before 2.4.3, which has no `agent()`. Run the same stages as ordinary subagent calls, launching each stage's workers in one message:
+
+- Claude Code: Agent tool, `subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: true`.
+- opencode: `subagent` tool, agent `general`. Subagents run in the background, so wait for every result before Stage 2.
+
+Each worker stays read-only except for writing its raw report to a file in a scratch directory (Claude Code's scratchpad, or one from `mktemp -d`), and returns only that path plus a two-line summary. Then give every path to one strong-model subagent for Stage 2.
 
 ## Rules
 

@@ -81,6 +81,7 @@
     httpie
     jq
     keybase
+    unstable.ladybird
     nixfmt
     python3
     ripgrep

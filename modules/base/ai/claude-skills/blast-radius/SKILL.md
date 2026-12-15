@@ -30,12 +30,12 @@ Any safety fact you can't get to step 4, say so out loud. Don't write it up as s
 
 ## Steps
 
-1. Read the change. The diff, the symbols it adds, changes, and deletes, and what it now does differently, including the part the diff doesn't spell out. Invoke the `why` skill with the Skill tool and use its step 2 to pull the PR and commits.
+1. Read the change. The diff, the symbols it adds, changes, and deletes, and what it now does differently, including the part the diff doesn't spell out. Load the `why` skill and use its step 2 to pull the PR and commits.
 2. Find the one fact it's safe because of. Most changes that look scary are safe because of a single fact, like "this call only drops already-dead cache entries and does nothing else". Find that fact. If it holds, most of the scary cases die at once. Spend your time here, not on a long list of maybes.
 3. Look where grep stops. Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream.
 4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed; list the ones you checked and cleared separately. Same rules as `why`. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
 5. Prove the one fact. Write a script or test that runs the real code, run it, and paste what happened. If you can't prove it cheaply, mark it unproven. Don't round up.
-6. For a big or wide change, ask several subagents the same question in parallel (one Agent tool call each, in a single message) and merge the answers. Different models catch different real bugs. Only Anthropic models are available here (`opus`, `fable`, `sonnet`), so vary the question's framing per runner as well, not just the model.
+6. For a big or wide change, ask several subagents the same question in parallel and merge the answers. Different models catch different real bugs, so put the runners on different models where the harness lets you pick: the Agent tool's `model` (`opus`, `fable`, `sonnet`) in Claude Code, or Code Mode `agent(prompt, { model })` with ids from `opencode models` in opencode 2.4.3+. opencode's `subagent` tool can't pick a model. Vary the question's framing per runner too, since models from one family converge.
 
 ## What to hand back
 

@@ -97,7 +97,7 @@ Capture this as seed context (file paths, symbols, commits, PR numbers, linked t
 
 ### Discovery
 
-Before spawning investigators, enumerate the MCP servers this session can reach. MCP tools are named `mcp__<server>__<tool>`. Some are loaded up front; others are deferred and appear by name only in system reminders, so call `ToolSearch` (keyword queries, or `select:<name>`) to pull in the schemas for anything that looks relevant. Read each server's instructions block when one is present, since it usually names the server's evidence domain outright.
+Before spawning investigators, enumerate the MCP servers this session can reach. Each harness lists them differently (see **Runtimes**). Read each server's instructions block when one is present, since it usually names the server's evidence domain outright.
 
 Map each available MCP to one evidence category:
 
@@ -115,11 +115,7 @@ Aim for a complete **coverage map**, not a minimal one. A null result from an is
 
 Launch all matching investigators in a single message so they run concurrently. One investigator per category lets each specialize in one tool's query vocabulary and result shape. Don't ask one agent to cover multiple MCPs.
 
-Subagent config (each), one Agent tool call per investigator:
-- `subagent_type`: `general-purpose`
-- `model`: `sonnet`
-
-Use `general-purpose`, not `Explore`. Investigators need MCP access, and each one has to call `ToolSearch` itself to load its server's schemas before it can query anything. Tell every investigator to write nothing. That's a posture, not a sandbox.
+Run each investigator as a subagent with MCP access on a fast model (see **Runtimes**). Don't use the read-only explore agent. Investigators need MCP access, and each one has to find and load its own server's tools before it can query anything, so tell each one in its prompt how that works in this harness. Tell every investigator to write nothing. That's a posture, not a sandbox.
 
 Each investigator gets:
 1. The base prompt from `references/investigator-prompt.md`
@@ -161,12 +157,7 @@ If your scope assessment suggests a single-commit trivial target where the PR de
 
 ## Step 4. Synthesize
 
-Spawn one synthesizer subagent:
-
-- `subagent_type`: `general-purpose`
-- `model`: `fable`
-
-Use `general-purpose` here too. The synthesizer's quality check spot-verifies citations, which can require MCP access.
+Spawn one synthesizer: a subagent with MCP access on a strong model. It needs MCP access because its quality check spot-verifies citations.
 
 The synthesizer gets:
 1. The investigator findings, including any null results and any categories skipped with justification
@@ -229,3 +220,15 @@ After the Sources Consulted block, if the user's `why` question is a precursor t
 - `references/source-playbook.md`. Index pointing at the category playbooks below.
 - `references/sources/*.md`. One self-contained example playbook per category, plus cross-cutting `incident-postmortem.md`. Give an investigator the single file that matches its category and adapt it to the available MCP.
 - `references/synthesizer-prompt.md`. Prompt template for the synthesizer subagent, including the output format.
+
+## Runtimes
+
+The steps above name roles, not tools. Map them to the harness you're in.
+
+| Role | Claude Code | opencode |
+| --- | --- | --- |
+| Subagent with MCP access | Agent tool, `subagent_type: "general-purpose"` | `subagent` tool, agent `general`. The `explore` agent has no MCP access |
+| Several at once | One Agent call each, in a single message | One `subagent` call each, in a single message. They run in the background, so wait for every result before synthesizing |
+| Fast model | `model: "sonnet"` | The agent's configured model |
+| Strong model | `model: "fable"` | The agent's configured model |
+| Find MCP servers and tools | Tools are named `mcp__<server>__<tool>`. Deferred ones appear by name only, so load their schemas with `ToolSearch` (a keyword query, or `select:<name>`) | Each server is a namespace in the `execute` (Code Mode) tool's catalog. Search the catalog for tools it doesn't list in full. A server set to `codemode: false` shows up as direct tools named `<server>_<tool>` |

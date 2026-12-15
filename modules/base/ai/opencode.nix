@@ -1,9 +1,15 @@
 {
   config,
+  osConfig,
+  lib,
   pkgs,
   agenix,
   ...
 }:
+let
+  # Local models only exist on hosts that run ollama (see ./ollama.nix).
+  localModels = osConfig.modules.env.ai.ollama.enable;
+in
 {
   imports = [
     agenix.homeManagerModules.default
@@ -18,9 +24,6 @@
 
   home.file.".config/opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
-    plugin = [
-      "opencode-gemini-auth@latest"
-    ];
     mcp = {
       github = {
         type = "local";
@@ -65,26 +68,34 @@
       };
     };
 
-    # ollama pull qwen3-coder:30b
-    # /set parameter num_ctx 32768
-    # /save qwen3
-
-    # ollama pull deepseek-r1:32b
-    # /set parameter num_ctx 32768
-    # /set parameter temperature 0.6
-    # /save r1-32b-logic
-
-    # ollama pull gpt-oss:20b
-    # /set parameter num_ctx 32768
-    # /set parameter temperature 0.1
-    # /save gpt-oss-20b-build
-
-    # to try: glm 4.7 flash
-    # devstral 2
-    # nemotron-cascade-2 <- should be good for building. use frotnier model for planning.
-    # nemotron-3-Nano
-
     provider = {
+      google = {
+        options = {
+          #   projectId = "syb-production-agentspace";
+          apiKey = "{env:GEMINI_API_KEY}";
+        };
+      };
+    }
+    // lib.optionalAttrs localModels {
+      # ollama pull qwen3-coder:30b
+      # /set parameter num_ctx 32768
+      # /save qwen3
+
+      # ollama pull deepseek-r1:32b
+      # /set parameter num_ctx 32768
+      # /set parameter temperature 0.6
+      # /save r1-32b-logic
+
+      # ollama pull gpt-oss:20b
+      # /set parameter num_ctx 32768
+      # /set parameter temperature 0.1
+      # /save gpt-oss-20b-build
+
+      # to try: glm 4.7 flash
+      # devstral 2
+      # nemotron-cascade-2 <- should be good for building. use frotnier model for planning.
+      # nemotron-3-Nano
+
       ollama = {
         npm = "@ai-sdk/openai-compatible";
         name = "Ollama Local";
@@ -136,15 +147,8 @@
           };
         };
       };
-
-      google = {
-        options = {
-          #   projectId = "syb-production-agentspace";
-          apiKey = "{env:GEMINI_API_KEY}";
-        };
-      };
     };
-    agent = {
+    agent = lib.optionalAttrs localModels {
       plan = {
         model = "ollama/nemotron-3-nano:30b";
         temperature = 0.7;

@@ -42,10 +42,7 @@ Decompose the question into 2-4 parallel exploration angles, each a distinct sli
 
 The right decomposition depends on the question. Use your judgment. Narrow questions: 2 explorers is fine. Broad subsystems: up to 4.
 
-Spawn all explorers in a single message, one Agent tool call each:
-
-- `subagent_type`: `Explore` (the read-only search agent)
-- `model`: `sonnet`
+Spawn all explorers at once, each a read-only subagent on a fast model (see **Runtimes**).
 
 Each explorer gets the same base prompt from `references/explorer-prompt.md` plus a specific exploration angle naming its slice. Each explorer should:
 - Start broad: Glob for relevant directories, Grep for key types/interfaces/class names
@@ -60,10 +57,7 @@ Then proceed to Step 3.
 
 ### Step 2b. Direct Explain (simple questions)
 
-Call the Agent tool once for a subagent that explores and explains in one pass:
-
-- `subagent_type`: `Explore` (the read-only search agent)
-- `model`: `fable`
+Spawn one read-only subagent on a strong model that explores and explains in one pass.
 
 The agent does its own exploration (Glob, Grep, Read) and writes the explanation directly. Read `references/explainer-prompt.md` for the communication style and output format. Same structure, just no explorer findings as input.
 
@@ -71,10 +65,7 @@ Proceed to Step 4.
 
 ### Step 3. Synthesize (complex questions only)
 
-Once all explorers return, call the Agent tool once to synthesize their findings into one coherent explanation:
-
-- `subagent_type`: `Explore` (the read-only search agent)
-- `model`: `fable`
+Once all explorers return, spawn one read-only subagent on a strong model to synthesize their findings into one coherent explanation.
 
 The explainer gets all explorers' findings and writes the human-facing explanation (output format below). Read `references/explainer-prompt.md` for the full prompt template. The explainer reconciles overlapping findings, resolves contradictions, and weaves the slices into a unified picture.
 
@@ -106,11 +97,7 @@ Run the full explain flow above (Steps 1-4). You must understand the architectur
 
 ### Step 2. Spawn Critics
 
-After the explanation is complete, spawn one architectural critic per model in the critic roster (`opus`, `fable`, `sonnet`), all in a single message.
-
-For each critic:
-- `subagent_type`: `Explore` (the read-only search agent)
-- `model`: one model from the roster. Only Anthropic models are available here, so three critics is the full spread. Give each a distinct angle in its prompt; with fewer model families, the framing is what makes the critics independent rather than redundant.
+After the explanation is complete, spawn three architectural critics at once, each a read-only subagent. Put them on different models where the harness lets you pick (see **Runtimes**), and give each a distinct angle in its prompt either way. Critics from one model family converge unless the framing pushes them apart.
 
 Read `references/critic-prompt.md` for the prompt template. Each critic gets:
 1. The explanation from Step 1 (so they don't re-explore)
@@ -128,3 +115,15 @@ Categorize findings:
 - **Dismissed.** Wrong, missing context, or style preference
 
 Present the explanation first (from Step 1), then the critique verdict below it. The explanation should stand on its own; someone who just wants to understand the system shouldn't wade through critique.
+
+## Runtimes
+
+The steps above name roles, not tools. Map them to the harness you're in.
+
+| Role | Claude Code | opencode |
+| --- | --- | --- |
+| Read-only subagent | Agent tool, `subagent_type: "Explore"` | `subagent` tool, agent `explore` |
+| Several at once | One Agent call each, in a single message | One `subagent` call each, in a single message. They run in the background, so wait for every result before moving on |
+| Fast model | `model: "sonnet"` | The agent's configured model |
+| Strong model | `model: "fable"` | The agent's configured model |
+| Different model per critic | `opus`, `fable`, `sonnet` | The `subagent` tool runs every critic on the configured model, so the distinct angles carry the diversity. When the user asked for multi-agent work, Code Mode (2.4.3+) can pick one per critic: `agent(prompt, { agent: "explore", model })` with ids from `opencode models`, run together with `Promise.all` |
