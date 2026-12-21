@@ -18,6 +18,11 @@
     ./zsh
   ];
 
+  home-manager.sharedModules = [
+    agenix.homeManagerModules.default
+    ./agenix-home.nix
+  ];
+
   environment.systemPackages = with pkgs; [
     agenix.packages."${pkgs.stdenv.hostPlatform.system}".default
     backblaze-b2
