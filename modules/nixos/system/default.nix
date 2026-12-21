@@ -5,6 +5,5 @@
     ./dropbox
     ./locale.nix
     ./nix-ld.nix
-    ./vpn
   ];
 }

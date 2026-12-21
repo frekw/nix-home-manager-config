@@ -15,7 +15,6 @@ in
         dropbox.enable = on;
         locale.enable = on;
         nix-ld.enable = on;
-        vpn.enable = on;
       };
       desktop.gtk.enable = on;
       gaming.steam.enable = on;

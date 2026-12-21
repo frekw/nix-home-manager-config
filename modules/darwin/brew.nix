@@ -30,7 +30,6 @@ _: {
       "shureplus-motiv"
       "slack"
       "spotify"
-      "tunnelblick"
     ];
 
     brews = [

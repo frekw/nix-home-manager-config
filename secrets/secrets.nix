@@ -23,8 +23,6 @@ let
 in
 {
   "github-token.age".publicKeys = allHosts;
-  "s-production.age".publicKeys = workHosts;
-  "s-staging.age".publicKeys = workHosts;
   "terraformrc.age".publicKeys = workHosts;
   "npmrc.age".publicKeys = workHosts;
   "grafana-token.age".publicKeys = workHosts;
