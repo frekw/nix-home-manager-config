@@ -54,10 +54,12 @@ let
     curve = "linear";
   };
 
+  # A bare number is a workspace *name* since umbriel #1026; positions on a
+  # dynamic monitor need --index, or the bind fails with "unknown workspace".
   workspaceBinds = lib.listToAttrs (
     lib.concatMap (n: [
-      (lib.nameValuePair "Mod+${toString n}" "workspace-switch ${toString n}")
-      (lib.nameValuePair "Mod+Shift+${toString n}" "window-move-to-workspace ${toString n}")
+      (lib.nameValuePair "Mod+${toString n}" "workspace-switch --index ${toString n}")
+      (lib.nameValuePair "Mod+Shift+${toString n}" "window-move-to-workspace --index ${toString n}")
     ]) (lib.range 1 9)
   );
 
