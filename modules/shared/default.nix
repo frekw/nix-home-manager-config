@@ -5,6 +5,10 @@
   agenix,
   ...
 }:
+let
+  homeDirectory =
+    if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user.username}" else "/home/${user.username}";
+in
 {
   imports = [
     ./dev
@@ -18,10 +22,21 @@
     ./agenix-home.nix
   ];
 
+  # Each host has its own post-quantum age identity (age-keygen -pq), made on
+  # that host and never copied off it; its public key is in
+  # secrets/recipients/<host>.txt. The SSH key is only here until every secret
+  # is re-encrypted to the post-quantum keys. agenix skips paths that don't
+  # exist, so a host without its identity yet still decrypts with the SSH key.
+  # (age can't encrypt one file to both kinds of key, so each secret is
+  # readable by one kind or the other, never both.)
+  age.identityPaths = [
+    "${homeDirectory}/.config/age/identity.txt"
+    "${homeDirectory}/.ssh/id_ed25519"
+  ];
+
   home-manager.users.${user.username}.home = {
     inherit (user) username;
-    homeDirectory =
-      if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user.username}" else "/home/${user.username}";
+    inherit homeDirectory;
     stateVersion = lib.mkDefault "23.11";
     sessionVariables.EDITOR = "nvim";
   };

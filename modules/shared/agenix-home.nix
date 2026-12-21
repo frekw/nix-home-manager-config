@@ -1,6 +1,13 @@
 # Home-manager defaults for agenix, shared by every user (see ./default.nix).
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
+  home = config.home.homeDirectory;
+
   # agenix's mount script decrypts each secret with
   #   (umask u=r; age --decrypt ... -o "$path.tmp" ...); chmod; mv "$path.tmp" "$path"
   # and never removes a leftover "$path.tmp" first. If a run is killed between
@@ -31,4 +38,10 @@ let
 in
 {
   age.package = ageReplacingOutput;
+
+  # Same identities as the system-level agenix (see ./default.nix).
+  age.identityPaths = [
+    "${home}/.config/age/identity.txt"
+    "${home}/.ssh/id_ed25519"
+  ];
 }

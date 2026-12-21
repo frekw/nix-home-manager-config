@@ -1,7 +1,5 @@
 { config, ... }:
 {
-  age.identityPaths = [ "/home/fredrikw/.ssh/id_ed25519" ];
-
   # configure agenix secrets
   age.secrets = {
     "restic/env".file = ../../secrets/restic/env.age;
