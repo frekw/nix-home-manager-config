@@ -40,8 +40,5 @@ in
   age.package = ageReplacingOutput;
 
   # Same identities as the system-level agenix (see ./default.nix).
-  age.identityPaths = [
-    "${home}/.config/age/identity.txt"
-    "${home}/.ssh/id_ed25519"
-  ];
+  age.identityPaths = [ "${home}/.config/age/identity.txt" ];
 }
