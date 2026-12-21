@@ -8,6 +8,38 @@
 let
   homeDirectory =
     if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user.username}" else "/home/${user.username}";
+
+  # The agenix CLI with this repo's defaults:
+  # - decrypts with the host's post-quantum identity unless -i/--identity is
+  #   given (upstream only falls back to ~/.ssh/id_{rsa,ed25519});
+  # - finds secrets/agenix-rules.nix from anywhere in the repo, not only from
+  #   secrets/ and below. Secret paths stay relative to secrets/
+  #   (agenix -e cf-tf/api-key.age).
+  agenixCli = pkgs.writeShellApplication {
+    name = "agenix";
+    runtimeInputs = [ pkgs.git ];
+    text = ''
+      identity="$HOME/.config/age/identity.txt"
+      has_identity=0
+      for arg in "$@"; do
+        case "$arg" in
+          -i | --identity) has_identity=1 ;;
+        esac
+      done
+      if [ "$has_identity" = 0 ] && [ -r "$identity" ]; then
+        set -- -i "$identity" "$@"
+      fi
+
+      if [ -z "''${AGENIX_RULES:-}" ]; then
+        top=$(git rev-parse --show-toplevel 2>/dev/null || true)
+        if [ -n "$top" ] && [ -f "$top/secrets/agenix-rules.nix" ]; then
+          export AGENIX_RULES="$top/secrets/agenix-rules.nix"
+        fi
+      fi
+
+      exec ${agenix.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/agenix "$@"
+    '';
+  };
 in
 {
   imports = [
@@ -37,7 +69,7 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    agenix.packages."${pkgs.stdenv.hostPlatform.system}".default
+    agenixCli
     backblaze-b2
 
     colmena
