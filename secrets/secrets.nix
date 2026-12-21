@@ -1,24 +1,35 @@
 let
-  m1 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFZ8YlOC8kdpHJkDP04fJW7Aly3lqCac1N3aouyilzQm";
+  # Post-quantum age recipients (age-keygen -pq), one per file in ./recipients.
+  # Each host's private key is ~/.config/age/identity.txt on that host; the
+  # recovery key's is only in 1Password.
+  recipient =
+    name: builtins.head (builtins.match "([^\n]+)\n*" (builtins.readFile ./recipients/${name}.txt));
 
-  um790 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGdb2HLabEYCPyYyScJ9JHSQOAgbUy+phiTNZrRPd4qj";
+  m1 = recipient "m1";
+  um790 = recipient "um790";
+  naus = recipient "naus";
 
-  naus = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHHui5wGbXv7QexwUWNKL9UwZQDEd9gYcq95erfgQyzc fredrikw@naus";
+  # On every secret, so any secret can be decrypted, edited or re-encrypted
+  # with it if a host is lost.
+  recovery = recipient "recovery";
 
   workHosts = [
     m1
     um790
+    recovery
   ];
 
   allHosts = [
     m1
     um790
     naus
+    recovery
   ];
 
   homeHosts = [
     um790
     naus
+    recovery
   ];
 in
 {
