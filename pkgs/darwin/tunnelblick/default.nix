@@ -1,4 +1,9 @@
-{ stdenv, lib, fetchurl, undmg }:
+{
+  stdenv,
+  lib,
+  fetchurl,
+  undmg,
+}:
 
 stdenv.mkDerivation rec {
   pname = "tunnelblick";
@@ -6,7 +11,10 @@ stdenv.mkDerivation rec {
 
   buildInputs = [ undmg ];
   sourceRoot = ".";
-  phases = [ "unpackPhase" "installPhase" ];
+  phases = [
+    "unpackPhase"
+    "installPhase"
+  ];
   installPhase = ''
     mkdir -p "$out/Applications"
     cp -r Tunnelblick.app "$out/Applications/Tunnelblick.app"

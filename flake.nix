@@ -7,7 +7,7 @@
   description = "frekw's Nix configuration";
   inputs = {
     nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
+      url = "github:nixos/nixpkgs/nixos-26.11";
     };
 
     unstable = {
@@ -20,12 +20,12 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -111,10 +111,7 @@
       homebrew-bundle,
       homebrew-core,
       homebrew-cask,
-      nix-alien,
-      rycee-ff,
       agenix,
-      fonts,
       colmena,
       ...
     }@inputs:
@@ -134,6 +131,11 @@
       forAllSystems = f: (nixpkgs.lib.genAttrs allSystemNames f);
       specialArgs = inputs // {
         inherit user;
+      };
+      homeManagerSettings = {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.extraSpecialArgs = specialArgs;
       };
     in
     {
@@ -160,7 +162,7 @@
       darwinConfigurations = {
         m1 = nix-darwin.lib.darwinSystem {
           system = "aarch64-darwin";
-          specialArgs = specialArgs;
+          inherit specialArgs;
           modules = [
             ./hosts/m1
             ./modules/darwin
@@ -169,12 +171,7 @@
 
             agenix.darwinModules.default
             home-manager.darwinModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = specialArgs;
-              home-manager.users."${user.username}" = import ./home/darwin;
-            }
+            homeManagerSettings
             nix-homebrew.darwinModules.nix-homebrew
             {
               nix-homebrew = {
@@ -197,31 +194,26 @@
       nixosConfigurations = {
         um790 = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          specialArgs = specialArgs;
+          inherit specialArgs;
           modules = [
             ./hosts/um790
-            ./modules/linux
-            ./modules/linux/gui
+            ./modules/nixos
             ./pkgs
 
             agenix.nixosModules.default
             home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = specialArgs;
-              home-manager.users."${user.username}" = import ./home/linux;
-            }
+            homeManagerSettings
           ];
         };
 
         naus = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          specialArgs = specialArgs;
+          inherit specialArgs;
           modules = [
             agenix.nixosModules.default
             disko.nixosModules.disko
             home-manager.nixosModules.home-manager
+            homeManagerSettings
             ./hosts/naus
             ./pkgs
           ];
@@ -239,7 +231,7 @@
           in
           {
             nixpkgs = pkgs;
-            specialArgs = specialArgs;
+            inherit specialArgs;
           };
 
         defaults =
@@ -266,6 +258,7 @@
             agenix.nixosModules.default
             disko.nixosModules.disko
             home-manager.nixosModules.home-manager
+            homeManagerSettings
             ./hosts/naus
             ./pkgs
           ];

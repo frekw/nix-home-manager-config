@@ -1,4 +1,9 @@
-{ stdenv, lib, fetchurl, undmg }:
+{
+  stdenv,
+  lib,
+  fetchurl,
+  undmg,
+}:
 
 stdenv.mkDerivation rec {
   pname = "obsidian";
@@ -6,7 +11,10 @@ stdenv.mkDerivation rec {
 
   buildInputs = [ undmg ];
   sourceRoot = ".";
-  phases = [ "unpackPhase" "installPhase" ];
+  phases = [
+    "unpackPhase"
+    "installPhase"
+  ];
   installPhase = ''
     mkdir -p "$out/Applications"
     cp -r VLC.app "$out/Applications/VLC.app"
@@ -14,8 +22,7 @@ stdenv.mkDerivation rec {
 
   src = fetchurl {
     name = "Obsidian-${version}-universal.dmg";
-    url =
-      "https://get.videolan.org/vlc/${version}/macosx/vlc-${version}-arm64.dmg";
+    url = "https://get.videolan.org/vlc/${version}/macosx/vlc-${version}-arm64.dmg";
     sha256 = "sha256-mcJZvbxSIf1QgX9Ri3Dpv57hdeiQdDkDyYB7x3hmj0c=";
   };
 

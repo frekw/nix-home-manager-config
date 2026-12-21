@@ -1,11 +1,13 @@
 {
-  config,
   pkgs,
   user,
   ...
 }:
 {
-  imports = [ ../base ];
+  imports = [
+    ../shared
+    ./podman
+  ];
 
   system.primaryUser = user.username;
 

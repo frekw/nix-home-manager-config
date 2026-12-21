@@ -1,4 +1,4 @@
-{ pkgs, user, ... }@input:
+{ pkgs, ... }:
 {
   programs.zsh.enable = true;
 
@@ -33,9 +33,4 @@
       ];
     }
   ];
-
-  home-manager.useGlobalPkgs = true;
-  home-manager.useUserPackages = true;
-  home-manager.extraSpecialArgs = { inherit user; };
-  home-manager.users."${user.username}" = import ./home.nix;
 }

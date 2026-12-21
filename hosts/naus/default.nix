@@ -2,6 +2,7 @@
   modulesPath,
   lib,
   pkgs,
+  user,
   ...
 }:
 let
@@ -11,7 +12,7 @@ in
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     (modulesPath + "/profiles/qemu-guest.nix")
-    ../../modules/base
+    ../../modules/nixos
     ./backup.nix
     ./disk-config.nix
     ./dyndns.nix
@@ -44,7 +45,11 @@ in
 
   system.stateVersion = "24.11";
 
-  modules.dev.github.enable = true;
-  modules.programs.zsh.enable = true;
+  modules.profiles.server.enable = true;
   modules.programs.zsh.hostname-in-prompt = true;
+
+  home-manager.users.${user.username} = {
+    home.stateVersion = "24.11";
+    home.packages = [ pkgs._1password-cli ];
+  };
 }

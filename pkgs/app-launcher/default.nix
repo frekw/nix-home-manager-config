@@ -1,7 +1,17 @@
-{ stdenv, lib, bash, makeWrapper, installShellFiles }:
+{
+  stdenv,
+  lib,
+  bash,
+  makeWrapper,
+  installShellFiles,
+}:
 stdenv.mkDerivation {
   name = "app";
-  buildInputs = [ bash makeWrapper installShellFiles ];
+  buildInputs = [
+    bash
+    makeWrapper
+    installShellFiles
+  ];
 
   # nothing to unpack
   unpackPhase = "true";

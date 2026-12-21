@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+_:
 let
   hostname = "m1";
 in
@@ -11,11 +11,6 @@ in
 
   home-manager.backupFileExtension = "bak";
 
-  modules.dev.github.enable = true;
-  modules.dev.melon-dance.enable = true;
-  modules.env.ai.enable = true;
-  modules.env.work.enable = true;
-  modules.programs.cloudflare-warp.enable = true;
-  modules.programs.ghostty.enable = true;
-  modules.programs.nushell.enable = true;
+  modules.profiles.workstation.enable = true;
+  modules.dev.podman.enable = true;
 }

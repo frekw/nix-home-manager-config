@@ -15,7 +15,6 @@
   # services.xserver.enable = true;
   services.xserver.videoDrivers = [ "amdgpu" ];
 
-
   # Enable CUPS to print documents.
   services.printing.enable = false;
 
@@ -42,7 +41,9 @@
 
   system.stateVersion = "23.11"; # Did you read the comment?
 
-  modules.desktop.cosmic.enable = true;
+  modules.profiles.workstation.enable = true;
+  modules.profiles.desktop.enable = true;
+
   modules.desktop.umbriel.enable = true;
   # FreeSync only for fullscreen (games, video); HDR only when fullscreen
   # content actually sends HDR, so the desktop stays SDR.
@@ -50,19 +51,10 @@
     vrr = "fullscreen";
     hdr = "auto";
   };
-  modules.desktop.hyprland.enable = false;
 
-  modules.dev.github.enable = true;
-  modules.dev.melon-dance.enable = true;
   modules.dev.zed.enable = true;
 
-  modules.env.ai.enable = true;
   modules.env.ai.ollama.enable = false;
-  modules.env.work.enable = true;
-
-  modules.programs.cloudflare-warp.enable = true;
-  modules.programs.ghostty.enable = true;
-  modules.programs.nushell.enable = true;
 
   modules.gaming.minecraft.enable = true;
 

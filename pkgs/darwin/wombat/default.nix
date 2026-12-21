@@ -1,4 +1,9 @@
-{ stdenv, lib, fetchurl, undmg }:
+{
+  stdenv,
+  lib,
+  fetchurl,
+  undmg,
+}:
 
 stdenv.mkDerivation rec {
   pname = "wombat";
@@ -6,7 +11,10 @@ stdenv.mkDerivation rec {
 
   buildInputs = [ undmg ];
   sourceRoot = ".";
-  phases = [ "unpackPhase" "installPhase" ];
+  phases = [
+    "unpackPhase"
+    "installPhase"
+  ];
   installPhase = ''
     mkdir -p "$out/Applications"
     cp -r Wombat.app "$out/Applications/Wombat.app"
@@ -14,8 +22,7 @@ stdenv.mkDerivation rec {
 
   src = fetchurl {
     name = "Firefox-${version}.dmg";
-    url =
-      "https://github.com/rogchap/wombat/releases/download/v0.5.0/Wombat_v0.5.0_Darwin_x86_64.dmg";
+    url = "https://github.com/rogchap/wombat/releases/download/v0.5.0/Wombat_v0.5.0_Darwin_x86_64.dmg";
     sha256 = "sha256-plX3el5Vsfvqf0hV2NU2xS1wG9sax8Rm4eVlaiCEIb8=";
   };
 

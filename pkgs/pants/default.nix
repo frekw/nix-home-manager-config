@@ -64,4 +64,4 @@ let
     }/bin/nix-alien ${unpatched}/bin/pants -- "$@"
   '';
 in
-if stdenv.isDarwin then unpatched else patched
+if stdenv.hostPlatform.isDarwin then unpatched else patched

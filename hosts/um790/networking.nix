@@ -1,4 +1,4 @@
-{ ... }:
+_:
 let
   hostname = "um790";
 in

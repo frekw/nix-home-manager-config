@@ -1,4 +1,9 @@
-{ stdenv, lib, fetchurl, undmg }:
+{
+  stdenv,
+  lib,
+  fetchurl,
+  undmg,
+}:
 
 stdenv.mkDerivation rec {
   pname = "obsidian";
@@ -6,7 +11,10 @@ stdenv.mkDerivation rec {
 
   buildInputs = [ undmg ];
   sourceRoot = ".";
-  phases = [ "unpackPhase" "installPhase" ];
+  phases = [
+    "unpackPhase"
+    "installPhase"
+  ];
   installPhase = ''
     mkdir -p "$out/Applications"
     cp -r Obsidian.app "$out/Applications/Obsidian.app"
@@ -14,8 +22,7 @@ stdenv.mkDerivation rec {
 
   src = fetchurl {
     name = "Obsidian-${version}-universal.dmg";
-    url =
-      "https://github.com/obsidianmd/obsidian-releases/releases/download/v${version}/Obsidian-${version}-universal.dmg";
+    url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v${version}/Obsidian-${version}-universal.dmg";
     sha256 = "sha256-FMaEq99D8bCQF91drHrB5icXyQIdnWIwhAM9yuG97aA=";
   };
 

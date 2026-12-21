@@ -1,7 +1,19 @@
-{ stdenv, pkgs, lib, bash, makeWrapper, installShellFiles }:
+{
+  stdenv,
+  pkgs,
+  lib,
+  bash,
+  makeWrapper,
+  installShellFiles,
+}:
 stdenv.mkDerivation {
   name = "c";
-  buildInputs = [ bash makeWrapper installShellFiles pkgs.kubectl ];
+  buildInputs = [
+    bash
+    makeWrapper
+    installShellFiles
+    pkgs.kubectl
+  ];
 
   # nothing to unpack
   unpackPhase = "true";

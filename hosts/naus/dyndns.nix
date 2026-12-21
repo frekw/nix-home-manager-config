@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, ... }:
 {
 
   age.secrets."cf-tf/api-key".file = ../../secrets/cf-tf/api-key.age;
