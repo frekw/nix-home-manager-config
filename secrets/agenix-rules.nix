@@ -1,7 +1,6 @@
 let
   # Post-quantum age recipients (age-keygen -pq), one per file in ./recipients.
-  # Each host's private key is ~/.config/age/identity.txt on that host; the
-  # recovery key's is only in 1Password.
+  # Each host's private key is ~/.config/age/identity.txt on that host.
   recipient =
     name: builtins.head (builtins.match "([^\n]+)\n*" (builtins.readFile ./recipients/${name}.txt));
 
