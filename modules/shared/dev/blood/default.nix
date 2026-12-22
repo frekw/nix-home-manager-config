@@ -23,6 +23,10 @@ in
         programs.nix-ld.enable = true;
       })
 
+      (lib.mkIf config.modules.env.ai.enable {
+        modules.env.ai.skills.blood = pkgs.blood.skill;
+      })
+
       {
         home-manager.users.${user.username} = lib.mkMerge [
           {
@@ -51,12 +55,6 @@ in
               })
             ]
           ))
-
-          (lib.mkIf config.modules.env.ai.enable {
-            programs.claude-code.skills.blood = pkgs.blood.skill;
-            home.file.".config/opencode/skills/blood".source = pkgs.blood.skill;
-            home.file.".pi/agent/skills/blood".source = pkgs.blood.skill;
-          })
         ];
       }
     ]

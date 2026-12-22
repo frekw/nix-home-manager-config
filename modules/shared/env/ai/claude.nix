@@ -1,14 +1,10 @@
 {
   config,
-  lib,
+  osConfig,
   pkgs,
   agenix,
   ...
 }:
-let
-  # Skills vendored from github.com/cursor/plugins (pstack). See claude-skills/VENDOR.md.
-  claudeSkills = ./claude-skills;
-in
 {
 
   imports = [
@@ -32,10 +28,8 @@ in
     enable = true;
     package = pkgs.unstable.claude-code;
 
-    # Every directory under ./claude-skills becomes ~/.claude/skills/<name>/.
-    skills = lib.mapAttrs (name: _: claudeSkills + "/${name}") (
-      lib.filterAttrs (_: type: type == "directory") (builtins.readDir claudeSkills)
-    );
+    # Shared skill set from modules.env.ai.skills becomes ~/.claude/skills/<name>/.
+    skills = osConfig.modules.env.ai.skills;
 
     mcpServers = {
       github = {

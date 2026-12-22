@@ -1,17 +1,21 @@
 {
+  osConfig,
+  lib,
   pkgs,
   ...
 }:
+let
+  skillsDir = pkgs.linkFarm "ai-skills" (
+    lib.mapAttrsToList (name: path: { inherit name path; }) osConfig.modules.env.ai.skills
+  );
+in
 {
   home.packages = with pkgs; [
     github-mcp-server
     mcp-grafana
   ];
 
-  home.file.".pi/agent/skills" = {
-    source = ./claude-skills;
-    recursive = true;
-  };
+  home.file.".pi/agent/skills".source = skillsDir;
 
   home.file.".pi/agent/settings.json".text = builtins.toJSON {
     defaultProvider = "google";

@@ -9,6 +9,9 @@
 let
   # Local models only exist on hosts that run ollama (see ./ollama.nix).
   localModels = osConfig.modules.env.ai.ollama.enable;
+  skillsDir = pkgs.linkFarm "ai-skills" (
+    lib.mapAttrsToList (name: path: { inherit name path; }) osConfig.modules.env.ai.skills
+  );
 in
 {
   imports = [
@@ -20,10 +23,7 @@ in
     mcp-grafana
   ];
 
-  home.file.".config/opencode/skills" = {
-    source = ./claude-skills;
-    recursive = true;
-  };
+  home.file.".config/opencode/skills".source = skillsDir;
 
   home.file.".config/opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
