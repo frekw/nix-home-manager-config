@@ -39,6 +39,14 @@ in
 {
   age.package = ageReplacingOutput;
 
+  # agenix sets KeepAlive = { Crashed = false; SuccessfulExit = false; } to mean
+  # "retry on failure", but launchd ORs the keys and Crashed = false means
+  # "restart whenever it did not crash". So the agent re-ran every ~10s forever,
+  # rewriting every secret each time, and any logout, shutdown or switch had a
+  # good chance of killing it mid-write (how the stale .tmp above got left).
+  # Keep only the retry-on-failure half.
+  launchd.agents.activate-agenix.config.KeepAlive = lib.mkForce { SuccessfulExit = false; };
+
   # Same identities as the system-level agenix (see ./default.nix).
   age.identityPaths = [ "${home}/.config/age/identity.txt" ];
 }
