@@ -20,7 +20,10 @@ in
     mcp-grafana
   ];
 
-  home.file.".config/opencode/skills".source = ./claude-skills;
+  home.file.".config/opencode/skills" = {
+    source = ./claude-skills;
+    recursive = true;
+  };
 
   home.file.".config/opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";

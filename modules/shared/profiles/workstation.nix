@@ -25,6 +25,7 @@ in
         zsh.rebuild-aliases = on;
       };
       dev = {
+        blood.enable = on;
         build-tools.enable = on;
         cloud.enable = on;
         github.enable = on;

@@ -14,6 +14,7 @@
       tfctl = final.callPackage ./tfctl { };
       adr = final.callPackage ./adr { };
       app-launcher = final.callPackage ./app-launcher { };
+      blood = final.callPackage ./blood { };
       kube-context-switch = final.callPackage ./kube-context-switch { };
       monaspace = final.callPackage ./monaspace { };
       pants = final.callPackage ./pants { inherit nix-alien; };

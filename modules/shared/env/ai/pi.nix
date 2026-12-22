@@ -8,7 +8,10 @@
     mcp-grafana
   ];
 
-  home.file.".pi/agent/skills".source = ./claude-skills;
+  home.file.".pi/agent/skills" = {
+    source = ./claude-skills;
+    recursive = true;
+  };
 
   home.file.".pi/agent/settings.json".text = builtins.toJSON {
     defaultProvider = "google";
