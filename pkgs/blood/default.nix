@@ -10,20 +10,20 @@
   pkgsCross,
 }:
 let
-  version = "0.0.19";
+  version = "0.0.21";
 
   sources = {
     "aarch64-darwin" = {
       target = "macos-arm64";
-      hash = "sha256-fLtV2uWdciTi0fscaiBKTTYBBcJY96ig5GNjfO2SISg=";
+      hash = "sha256-bpq0juQCu+wtIqxfz0FKsB0v5frsWlLGIE3x0pkkX1o=";
     };
     "x86_64-linux" = {
       target = "linux-x86_64";
-      hash = "sha256-HtnBoi8mpd4EkBoM0qxOXchvx03BFRIx0wzAH4ihucg=";
+      hash = "sha256-0E2lBSYUqDXYiouPjmpJ0aA1G9uNILBCj3HTlyR6tTw=";
     };
     "aarch64-linux" = {
       target = "linux-arm64";
-      hash = "sha256-JI0XnE1CwjigWrhQi13iye4yeCKQUyJ06AVjk+RtHpA=";
+      hash = "sha256-a2ThYWIYwWDk1CeIz1Wb/4gfRUtFfmDn35b2D/opiHA=";
     };
   };
 
@@ -56,7 +56,7 @@ let
     repo = "blood";
     tag = "v${version}";
     sparseCheckout = [ "editors" ];
-    hash = "sha256-TwZDeKtIiwJEsYKlQ+uNdnUY18IRyqMe7Cr7Q1dA9WU=";
+    hash = "sha256-Vw6Qxm2yJZ9cDMkvp6qWe2H6tLeAYtP2drWVxdG6q/g=";
   };
 
   # Dedicated mirror holding pre-generated `src/parser.c` (ABI 15) alongside
